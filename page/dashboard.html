@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CCS | Dashboard</title>
+  <link rel="stylesheet" href="/css/landing.css"/>
+  <link rel="stylesheet" href="/css/dashboard.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:wght@700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <img src="/images/uclogo.png" alt="UC Logo" class="nav-logo"/>
+      <img src="/images/ccsmainlogo.png" alt="CCS Logo" class="nav-logo"/>
+      <span class="nav-title">College of Computer Studies Sit-in Monitoring System</span>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="/page/landingpage.html" class="nav-link">Home</a></li>
+      <li class="dropdown">
+        <a href="/page/community.html" class="nav-link dropdown-toggle" id="communityToggle">Community &#9660;</a>
+        <ul class="dropdown-menu" id="communityMenu">
+          <li><a href="/page/announcements.html">Announcements</a></li>
+          <li><a href="/page/resources.html">Resources</a></li>
+          <li><a href="/page/forums.html">Forums</a></li>
+        </ul>
+      </li>
+      <li>
+        <div class="nav-user">
+          <div class="nav-user-avatar" id="nav-avatar">?</div>
+          <span id="nav-username">Loading...</span>
+        </div>
+      </li>
+      <li><button class="logout-btn" id="logout-btn">Logout</button></li>
+    </ul>
+  </nav>
+
+  <div class="dashboard-main">
+
+    <div class="welcome-banner">
+      <div class="welcome-badge">&#128100; Student Dashboard</div>
+      <h2>Welcome back, <span id="dash-name">—</span>!</h2>
+      <p id="dash-sub">Loading your profile...</p>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="ic-icon">&#127979;</div>
+        <div class="ic-label">Course</div>
+        <div class="ic-value" id="dash-course">—</div>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">&#128197;</div>
+        <div class="ic-label">Year Level</div>
+        <div class="ic-value" id="dash-level">—</div>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">&#128231;</div>
+        <div class="ic-label">Email</div>
+        <div class="ic-value" id="dash-email" style="font-size:14px;">—</div>
+      </div>
+    </div>
+
+    <div class="section-header">Quick Links</div>
+    <div class="quick-links">
+      <a href="/page/announcements.html" class="quick-link">
+        <span class="ql-icon">&#128226;</span>Announcements
+      </a>
+      <a href="/page/resources.html" class="quick-link">
+        <span class="ql-icon">&#128218;</span>Resources
+      </a>
+      <a href="/page/forums.html" class="quick-link">
+        <span class="ql-icon">&#128172;</span>Forums
+      </a>
+      <a href="/page/landingpage.html#about" class="quick-link">
+        <span class="ql-icon">&#128203;</span>About CCS
+      </a>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-logos">
+      <img src="/images/uclogo.png" alt="UC" class="footer-logo"/>
+      <img src="/images/ccsmainlogo.png" alt="CCS" class="footer-logo"/>
+    </div>
+    <p>&copy; 2026 University of Cebu &mdash; College of Computer Studies. All rights reserved.</p>
+  </footer>
+
+  <script src="/js/landing.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

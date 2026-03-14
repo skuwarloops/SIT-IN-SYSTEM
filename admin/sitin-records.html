@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CCS Admin | Sit-in Records</title>
+  <link rel="stylesheet" href="/css/admin.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:wght@700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <nav class="admin-navbar">
+    <div class="admin-nav-brand">
+      <img src="/images/uclogo.png" alt="UC"/>
+      <img src="/images/ccsmainlogo.png" alt="CCS"/>
+      College of Computer Studies Admin
+    </div>
+    <ul class="admin-nav-links">
+      <li><a href="/admin/home.html">Home</a></li>
+      <li><a href="/admin/search.html">Search</a></li>
+      <li><a href="/admin/students.html">Students</a></li>
+      <li><a href="/admin/sitin.html">Sit-in</a></li>
+      <li><a href="/admin/sitin-records.html" class="active">View Sit-in Records</a></li>
+    </ul>
+    <button class="admin-logout-btn" onclick="adminLogout()">Log out</button>
+  </nav>
+
+  <div class="admin-main">
+    <div class="admin-page-title">Sit-in Records</div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-header">
+        <h3>📄 All Sit-in Records</h3>
+        <button class="btn-outline-danger" onclick="loadRecords()" style="font-size:12px;padding:6px 14px;">↻ Refresh</button>
+      </div>
+      <div class="admin-panel-body">
+        <div class="table-toolbar">
+          <div style="font-size:13px;color:var(--muted);" id="row-count">Loading...</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <select id="statusFilter" style="background:rgba(255,255,255,0.04);border:1px solid var(--card-border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:inherit;font-size:13px;outline:none;">
+              <option value="all">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Done">Done</option>
+            </select>
+            <input class="table-search" type="text" placeholder="🔍 Search records..." id="tableSearch"/>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Sit ID</th>
+                <th>ID Number</th>
+                <th>Name</th>
+                <th>Purpose</th>
+                <th>Lab</th>
+                <th>Session</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody">
+              <tr class="empty-row"><td colspan="9">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+  <script>
+    requireAdmin();
+    let allRecords = [];
+
+    async function loadRecords() {
+      try {
+        const res  = await fetch(API + '/admin/sitin', { credentials: 'include' });
+        const data = await res.json();
+        allRecords = data.records || [];
+        applyFilters();
+      } catch { showToast('Cannot load records.', 'error'); }
+    }
+
+    function applyFilters() {
+      const q      = document.getElementById('tableSearch').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const filtered = allRecords.filter(r => {
+        const matchStatus = status === 'all' || r.status === status;
+        const matchSearch = (r.fullname || '').toLowerCase().includes(q) ||
+                            (r.id_number || '').toLowerCase().includes(q) ||
+                            (r.purpose || '').toLowerCase().includes(q) ||
+                            (r.lab || '').toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+      renderTable(filtered);
+    }
+
+    function renderTable(records) {
+      document.getElementById('row-count').textContent = `${records.length} record(s)`;
+      const tbody = document.getElementById('records-tbody');
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No records found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = records.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.id_number || '—'}</td>
+          <td>${r.fullname}</td>
+          <td>${r.purpose}</td>
+          <td>${r.lab}</td>
+          <td>${r.session}</td>
+          <td>${r.status === 'Active'
+            ? '<span class="badge-active">Active</span>'
+            : '<span class="badge-done">Done</span>'}</td>
+          <td>${formatDate(r.created)}</td>
+          <td style="display:flex;gap:6px;">
+            ${r.status === 'Active'
+              ? `<button class="btn-success" onclick="endSitin(${r.id})">End</button>`
+              : ''}
+            <button class="btn-danger" onclick="deleteRecord(${r.id})">Delete</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('tableSearch').addEventListener('input', applyFilters);
+    document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+    async function endSitin(id) {
+      await fetch(API + '/admin/sitin/' + id + '/end', { method: 'POST', credentials: 'include' });
+      showToast('Sit-in ended.');
+      loadRecords();
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm('Delete this record?')) return;
+      await fetch(API + '/admin/sitin/' + id, { method: 'DELETE', credentials: 'include' });
+      showToast('Record deleted.');
+      loadRecords();
+    }
+
+    loadRecords();
+  </script>
+</body>
+</html>
